@@ -35,7 +35,8 @@ foreach ($dir in Get-TrustedFolders) {
     if ($known -contains $key) { continue }
     if ($dir.Length -le 3 -or -not (Test-Path -LiteralPath $dir -PathType Container)) { continue }
     if ($key -eq (ConvertTo-Key $env:USERPROFILE) -or $key.StartsWith((ConvertTo-Key $env:TEMP)) -or
-        $key.StartsWith('c:\tmp') -or $key.Contains('\.claude\worktrees\')) { continue }
+        $key.StartsWith('c:\tmp') -or $key.Contains('\.claude\worktrees\') -or
+        $key -match '\\\.claude($|\\)' -or $key -match '(secret|credential|password)') { continue }
     $text = [IO.File]::ReadAllText($ListFile, $Utf8)
     $sep = if ($text -and -not $text.EndsWith("`n")) { "`r`n" } else { '' }
     [IO.File]::AppendAllText($ListFile, "$sep$dir`r`n", $Utf8)
